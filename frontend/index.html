@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Local ChatGPT – Rajneesh Mahala</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Segoe UI", sans-serif;
+}
+
+body {
+  background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+  color: white;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+header {
+  background: rgba(0,0,0,0.4);
+  padding: 15px;
+  text-align: center;
+  font-size: 20px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+header span {
+  color: #00e6ff;
+}
+
+.chat-container {
+  flex: 1;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.message {
+  max-width: 75%;
+  margin-bottom: 15px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  line-height: 1.5;
+  animation: fadeIn 0.3s ease-in;
+}
+
+.user {
+  background: linear-gradient(135deg, #00c6ff, #0072ff);
+  align-self: flex-end;
+  margin-left: auto;
+}
+
+.ai {
+  background: linear-gradient(135deg, #8e2de2, #4a00e0);
+  align-self: flex-start;
+  margin-right: auto;
+}
+
+.input-area {
+  display: flex;
+  padding: 15px;
+  background: rgba(0,0,0,0.5);
+}
+
+.input-area input {
+  flex: 1;
+  padding: 12px;
+  border-radius: 8px;
+  border: none;
+  outline: none;
+  font-size: 16px;
+}
+
+.input-area button {
+  margin-left: 10px;
+  padding: 12px 18px;
+  border: none;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #00e6ff, #0072ff);
+  color: black;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.input-area button:hover {
+  opacity: 0.8;
+}
+
+footer {
+  text-align: center;
+  padding: 8px;
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  Local ChatGPT <span>AI</span> | Made by Rajneesh Mahala
+</header>
+
+<div class="chat-container" id="chat"></div>
+
+<div class="input-area">
+  <input id="msg" placeholder="Type your message..." onkeydown="if(event.key==='Enter') send()">
+  <button onclick="send()">Send</button>
+</div>
+
+<footer>
+  Raspberry Pi AI Project • DevOps + LLM + FastAPI
+</footer>
+
+<script>
+const CHAT_API = "http://localhost:8000/chat";   // Change this to your Raspberry Pi IP
+
+async function send() {
+  const input = document.getElementById("msg");
+  const chat = document.getElementById("chat");
+  const msg = input.value.trim();
+  if (!msg) return;
+
+  chat.innerHTML += `<div class="message user">${msg}</div>`;
+  chat.scrollTop = chat.scrollHeight;
+  input.value = "";
+
+  const loading = document.createElement("div");
+  loading.className = "message ai";
+  loading.innerHTML = "Typing...";
+  chat.appendChild(loading);
+  chat.scrollTop = chat.scrollHeight;
+
+  try {
+    const res = await fetch(CHAT_API, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({message: msg})
+    });
+
+    const data = await res.json();
+    loading.innerHTML = data.reply;
+  } catch (e) {
+    loading.innerHTML = "⚠️ Error connecting to backend";
+  }
+
+  chat.scrollTop = chat.scrollHeight;
+}
+</script>
+
+</body>
+</html>
